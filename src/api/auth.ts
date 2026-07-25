@@ -18,9 +18,22 @@ function sign(payload: string) {
   return createHmac("sha256", secret()).update(payload).digest("hex");
 }
 
+/** Encode so usernames with "." (e.g. emails) don't break token parsing. */
+function encodeSubject(value: string) {
+  return Buffer.from(value, "utf8").toString("base64url");
+}
+
+function decodeSubject(value: string) {
+  try {
+    return Buffer.from(value, "base64url").toString("utf8");
+  } catch {
+    return null;
+  }
+}
+
 function makeToken(username: string) {
   const exp = Date.now() + MAX_AGE * 1000;
-  const body = `${username}.${exp}`;
+  const body = `${encodeSubject(username)}.${exp}`;
   return `${body}.${sign(body)}`;
 }
 
@@ -28,8 +41,8 @@ function verifyToken(token: string | undefined): string | null {
   if (!token) return null;
   const parts = token.split(".");
   if (parts.length !== 3) return null;
-  const [username, expStr, sig] = parts;
-  const body = `${username}.${expStr}`;
+  const [subject, expStr, sig] = parts;
+  const body = `${subject}.${expStr}`;
   const expected = sign(body);
   try {
     const a = Buffer.from(sig);
@@ -39,7 +52,12 @@ function verifyToken(token: string | undefined): string | null {
     return null;
   }
   if (Number(expStr) < Date.now()) return null;
-  return username;
+  const username = decodeSubject(subject);
+  return username && username.length > 0 ? username : null;
+}
+
+function cookieSecure() {
+  return process.env.NODE_ENV === "production" || process.env.VERCEL === "1";
 }
 
 export const requireAdmin = createMiddleware({ type: "function" }).server(
@@ -72,13 +90,13 @@ export const adminLogin = createServerFn({ method: "POST" })
       sameSite: "lax",
       path: "/",
       maxAge: MAX_AGE,
-      secure: process.env.NODE_ENV === "production",
+      secure: cookieSecure(),
     });
     return { ok: true, username: data.username };
   });
 
 export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
-  deleteCookie(COOKIE, { path: "/" });
+  deleteCookie(COOKIE, { path: "/", secure: cookieSecure() });
   return { ok: true };
 });
 

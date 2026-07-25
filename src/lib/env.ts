@@ -4,15 +4,18 @@ import path from "path";
 let loaded = false;
 
 /**
- * Load .env for local/dev.
- * `override: true` so edits to ADMIN_* in .env win over stale process.env
- * (Vite restarts can leave old values in memory otherwise).
- * On Vercel there is typically no .env file; platform env stays as-is.
+ * Load local .env for development.
+ * Never override platform env on Vercel/production — Vercel ADMIN_* must win.
+ * Locally, override so edits to .env apply after Vite restarts.
  */
 export function loadEnv() {
   if (loaded) return;
   loaded = true;
-  config({ path: path.resolve(process.cwd(), ".env"), override: true });
+  const onPlatform = process.env.VERCEL === "1" || process.env.NODE_ENV === "production";
+  config({
+    path: path.resolve(process.cwd(), ".env"),
+    override: !onPlatform,
+  });
 }
 
 /** Read env at runtime (bracket access avoids Vite stripping unknown keys). */

@@ -3,7 +3,11 @@ import path from "path";
 import dns from "dns";
 import { MongoClient, type Db } from "mongodb";
 
-config({ path: path.resolve(process.cwd(), ".env"), override: true });
+const onPlatform = process.env.VERCEL === "1" || process.env.NODE_ENV === "production";
+config({
+  path: path.resolve(process.cwd(), ".env"),
+  override: !onPlatform,
+});
 
 // Prefer public DNS so mongodb+srv SRV lookups succeed on some Windows networks
 try {
