@@ -1,18 +1,19 @@
 import { getDb } from "@/lib/db";
+import { getAdminCredentials, loadEnv } from "@/lib/env";
 import bcrypt from "bcryptjs";
 
 let seeding: Promise<void> | null = null;
 
-/** Ensures indexes + admin credentials from env. Products/categories come from admin only. */
+/** Ensures indexes + admin credentials from env only (no hardcoded passwords). */
 export async function ensureSeeded() {
   if (!seeding) {
     seeding = (async () => {
+      loadEnv();
       const db = await getDb();
-      const username = process.env.ADMIN_USERNAME ?? "admin";
-      const password = process.env.ADMIN_PASSWORD ?? "admin123";
+      const { username, password } = getAdminCredentials();
       const passwordHash = await bcrypt.hash(password, 10);
 
-      // Keep admin login in sync with .env so auth always works after password changes
+      // Sync the env-defined admin account
       await db.collection("admins").updateOne(
         { username },
         {
@@ -21,6 +22,9 @@ export async function ensureSeeded() {
         },
         { upsert: true },
       );
+
+      // Remove any other admin users so old hardcoded accounts cannot be used
+      await db.collection("admins").deleteMany({ username: { $ne: username } });
 
       await db.collection("products").createIndex({ slug: 1 }, { unique: true });
       await db.collection("categories").createIndex({ slug: 1 }, { unique: true });

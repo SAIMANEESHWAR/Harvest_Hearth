@@ -104,26 +104,34 @@ export function Header() {
           </Link>
 
           {user ? (
-            <div className="hidden sm:flex items-center gap-1 ml-1">
-              <span className="text-xs text-muted-foreground max-w-[100px] truncate px-2">
+            <div className="hidden sm:flex items-center gap-2 ml-1 rounded-full border border-border bg-[color-mix(in_oklab,var(--leaf)_8%,var(--cream))] pl-1.5 pr-1.5 py-1 shadow-sm">
+              <span
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"
+                aria-hidden
+                title={user.name}
+              >
+                <User className="h-4 w-4" />
+              </span>
+              <span className="text-sm font-medium max-w-[120px] truncate" title={user.name}>
                 {user.name}
               </span>
               <button
                 type="button"
                 onClick={() => void signOut()}
                 aria-label="Sign out"
-                className="grid h-10 w-10 place-items-center rounded-full hover:bg-secondary text-foreground/70"
+                title="Sign out"
+                className="grid h-8 w-8 place-items-center rounded-full border border-transparent text-muted-foreground hover:border-border hover:bg-card hover:text-terracotta transition"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : (
             <Link
               to="/login"
               aria-label="Log in"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border px-3 h-10 text-sm hover:bg-secondary ml-1"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-3 h-10 text-sm hover:bg-secondary ml-1 transition"
             >
-              <User className="h-4 w-4" /> Log in
+              <User className="h-4 w-4 text-primary" /> Log in
             </Link>
           )}
 
@@ -153,16 +161,31 @@ export function Header() {
               </Link>
             ))}
             {user ? (
-              <button
-                type="button"
-                onClick={() => void signOut()}
-                className="py-3 text-sm text-left text-terracotta"
-              >
-                Sign out ({user.name})
-              </button>
+              <div className="mt-1 mb-2 flex items-center justify-between gap-3 rounded-2xl border border-border bg-[color-mix(in_oklab,var(--leaf)_8%,var(--cream))] px-3 py-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                    <User className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[11px] text-muted-foreground">Signed in</div>
+                    <div className="text-sm font-medium truncate">{user.name}</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-terracotta hover:border-terracotta/40"
+                >
+                  <LogOut className="h-3.5 w-3.5" /> Out
+                </button>
+              </div>
             ) : (
-              <Link to="/login" onClick={() => setOpen(false)} className="py-3 text-sm text-primary">
-                Log in / Register
+              <Link
+                to="/login"
+                onClick={() => setOpen(false)}
+                className="my-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground py-2.5 text-sm font-medium"
+              >
+                <User className="h-4 w-4" /> Log in / Register
               </Link>
             )}
           </nav>

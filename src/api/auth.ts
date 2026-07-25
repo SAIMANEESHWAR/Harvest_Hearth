@@ -4,13 +4,14 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
+import { getSessionSecret } from "@/lib/env";
 import { ensureSeeded } from "@/lib/seed";
 
 const COOKIE = "hh_admin_session";
 const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
 function secret() {
-  return process.env.ADMIN_SESSION_SECRET ?? "hh-dev-secret-change-me";
+  return getSessionSecret();
 }
 
 function sign(payload: string) {

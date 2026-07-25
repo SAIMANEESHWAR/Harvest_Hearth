@@ -49,9 +49,9 @@ function Home() {
             </span>
             <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl leading-[1.02] tracking-tight">
               <span className="font-accent italic font-semibold text-leaf">{site.heroAccent1}</span>{" "}
-              <span className="not-italic font-normal">{site.heroMiddle}</span>{" "}
+              <span className="font-plain font-normal">{site.heroMiddle}</span>{" "}
               <span className="font-accent italic font-semibold text-leaf">{site.heroAccent2}</span>
-              <br /> <span className="not-italic font-normal">{site.heroLine2}</span>
+              <br /> <span className="font-plain font-normal">{site.heroLine2}</span>
             </h1>
             <p className="mt-5 text-lg text-muted-foreground max-w-xl">{site.heroSubtitle}</p>
             <div className="mt-8 flex flex-wrap gap-3">

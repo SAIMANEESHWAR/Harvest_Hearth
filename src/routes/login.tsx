@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { loginCustomer, registerCustomer, mergeGuestShopServer } from "@/api/customer";
 import { useShop } from "@/store/shop";
 
@@ -135,17 +136,13 @@ function AuthPage() {
               className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
             />
           </label>
-          <label className="block space-y-1.5">
-            <span className="text-sm font-medium">Password</span>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={form.password}
-              onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-              className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
-            />
-          </label>
+          <PasswordInput
+            required
+            minLength={6}
+            value={form.password}
+            onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+          />
 
           <button
             type="submit"

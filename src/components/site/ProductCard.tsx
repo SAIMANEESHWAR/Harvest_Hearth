@@ -2,39 +2,47 @@ import { Link } from "@tanstack/react-router";
 import { Heart, Minus, Plus, Sparkles } from "lucide-react";
 import { useState } from "react";
 import type { Product } from "@/lib/types";
-import { addToCart, toggleWishlist } from "@/lib/shop-actions";
+import { addToCart, toggleWishlist, updateQty } from "@/lib/shop-actions";
 import { useShop, formatINR } from "@/store/shop";
 import { cn } from "@/lib/utils";
 
 export function ProductCard({ product }: { product: Product }) {
   const wished = useShop((s) => s.wishlist.includes(product.id));
+  const cartQty = useShop((s) => s.cart.find((c) => c.id === product.id)?.quantity ?? 0);
   const maxQty = Math.max(1, product.stock || 99);
-  const [qty, setQty] = useState(0);
-  const [adding, setAdding] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const discount =
     product.originalPrice && product.originalPrice > product.price
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
       : 0;
 
+  const cartItem = {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    unit: product.unit,
+    price: product.price,
+    image: product.image,
+  };
+
   const onAdd = async () => {
-    if (qty < 1) return;
-    setAdding(true);
+    if (product.stock <= 0 || busy) return;
+    setBusy(true);
     try {
-      const ok = await addToCart(
-        {
-          id: product.id,
-          slug: product.slug,
-          name: product.name,
-          unit: product.unit,
-          price: product.price,
-          image: product.image,
-        },
-        qty,
-      );
-      if (ok) setQty(0);
+      await addToCart(cartItem, 1);
     } finally {
-      setAdding(false);
+      setBusy(false);
+    }
+  };
+
+  const onChangeQty = async (next: number) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await updateQty(product.id, Math.min(maxQty, Math.max(0, next)));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -112,49 +120,38 @@ export function ProductCard({ product }: { product: Product }) {
             )}
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="inline-flex items-center rounded-full border border-border bg-background">
+          {cartQty < 1 ? (
+            <button
+              type="button"
+              disabled={busy || product.stock <= 0}
+              onClick={() => void onAdd()}
+              className="w-full inline-flex items-center justify-center gap-1 rounded-full bg-primary text-primary-foreground px-3 py-2.5 text-sm font-medium hover:bg-primary/90 transition disabled:opacity-60"
+            >
+              <Plus className="h-4 w-4" /> {busy ? "Adding…" : "Add"}
+            </button>
+          ) : (
+            <div className="inline-flex w-full items-center justify-between rounded-full border border-border bg-background">
               <button
                 type="button"
                 aria-label="Decrease quantity"
-                disabled={qty <= 0}
-                onClick={() => setQty((v) => Math.max(0, v - 1))}
-                className="grid h-8 w-8 place-items-center rounded-l-full hover:bg-secondary disabled:opacity-40"
+                disabled={busy}
+                onClick={() => void onChangeQty(cartQty - 1)}
+                className="grid h-10 w-10 place-items-center rounded-l-full hover:bg-secondary disabled:opacity-40"
               >
-                <Minus className="h-3.5 w-3.5" />
+                <Minus className="h-4 w-4" />
               </button>
-              <input
-                type="number"
-                min={0}
-                max={maxQty}
-                value={qty}
-                aria-label="Quantity"
-                onChange={(e) => {
-                  const n = Number(e.target.value);
-                  if (Number.isNaN(n)) return;
-                  setQty(Math.min(maxQty, Math.max(0, n)));
-                }}
-                className="w-9 bg-transparent text-center text-sm outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-              />
+              <span className="min-w-8 text-center text-sm font-semibold tabular-nums">{cartQty}</span>
               <button
                 type="button"
                 aria-label="Increase quantity"
-                disabled={qty >= maxQty}
-                onClick={() => setQty((v) => Math.min(maxQty, v + 1))}
-                className="grid h-8 w-8 place-items-center rounded-r-full hover:bg-secondary disabled:opacity-40"
+                disabled={busy || cartQty >= maxQty}
+                onClick={() => void onChangeQty(cartQty + 1)}
+                className="grid h-10 w-10 place-items-center rounded-r-full hover:bg-secondary disabled:opacity-40"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
               </button>
             </div>
-            <button
-              type="button"
-              disabled={adding || product.stock <= 0 || qty < 1}
-              onClick={() => void onAdd()}
-              className="flex-1 inline-flex items-center justify-center gap-1 rounded-full bg-primary text-primary-foreground px-3 py-2 text-xs font-medium hover:bg-primary/90 transition disabled:opacity-60"
-            >
-              <Plus className="h-4 w-4" /> {adding ? "Adding…" : "Add"}
-            </button>
-          </div>
+          )}
         </div>
       </div>
     </div>

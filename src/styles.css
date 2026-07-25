@@ -110,6 +110,13 @@
   .font-accent {
     font-family: var(--font-accent);
   }
+
+  /* Plain serif — normal “f” (Fraunces uses a swashy f) */
+  .font-plain {
+    font-family: Georgia, "Times New Roman", ui-serif, serif;
+    font-style: normal;
+    font-synthesis: none;
+  }
 }
 
 @utility container-farm {

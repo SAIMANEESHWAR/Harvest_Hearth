@@ -16,7 +16,7 @@ try {
 export const CLOUD_DB_NAME = "harvest-hearth";
 
 function resolveUri(): string {
-  const uri = process.env.MONGODB_URI?.trim();
+  const uri = process.env["MONGODB_URI"]?.trim();
   if (!uri) {
     throw new Error("MONGODB_URI is required. Set your MongoDB Atlas connection string in .env");
   }
