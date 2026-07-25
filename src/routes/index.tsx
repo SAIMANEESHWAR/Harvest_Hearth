@@ -258,29 +258,23 @@ function Home() {
         </div>
       </section>
 
-      {/* Newsletter */}
+      {/* Direct connect */}
       <section className="container-farm py-14">
         <div className="surface-card p-8 md:p-12 text-center bg-primary text-primary-foreground border-transparent">
-          <h2 className="font-display text-3xl sm:text-4xl">Get harvest updates</h2>
+          <h2 className="font-display text-3xl sm:text-4xl">Want to know more?</h2>
           <p className="mt-3 opacity-90 max-w-xl mx-auto">
-            New crops, seasonal drops and occasional recipe cards from our kitchen. No spam — we're too busy in the fields.
+            Ask about this week’s harvest, bulk orders, or a farm visit — we reply on WhatsApp.
           </p>
-          <form
-            onSubmit={(e) => { e.preventDefault(); }}
-            className="mt-6 flex flex-col sm:flex-row gap-2 max-w-lg mx-auto"
+          <a
+            href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
+              "Hi Harvest & Hearth! I'd like to know more about your farm produce.",
+            )}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-6 inline-flex items-center justify-center rounded-full bg-accent text-accent-foreground px-8 py-3.5 font-medium hover:opacity-90 transition"
           >
-            <input
-              type="email"
-              required
-              aria-label="Email address"
-              placeholder="you@example.com"
-              className="flex-1 rounded-full px-5 py-3 text-foreground bg-background outline-none focus:ring-2 focus:ring-accent"
-            />
-            <button className="rounded-full bg-accent text-accent-foreground px-6 py-3 font-medium hover:opacity-90">
-              Subscribe
-            </button>
-          </form>
-          <div className="mt-4 text-xs opacity-80">Or <a href={`https://wa.me/${site.whatsapp}`} className="underline">message us on WhatsApp</a></div>
+            Message us on WhatsApp
+          </a>
         </div>
       </section>
     </SiteLayout>
