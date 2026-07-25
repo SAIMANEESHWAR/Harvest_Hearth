@@ -1,14 +1,21 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useState } from "react";
+import { z } from "zod";
 import { Leaf } from "lucide-react";
 import { adminLogin, getAdminSession } from "@/api/auth";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { safeAdminRedirect } from "@/lib/admin-guard";
+
+const searchSchema = z.object({
+  redirect: z.string().optional(),
+});
 
 export const Route = createFileRoute("/admin/login")({
-  beforeLoad: async () => {
+  validateSearch: (s) => searchSchema.parse(s),
+  beforeLoad: async ({ search }) => {
     const session = await getAdminSession();
     if (session.authenticated) {
-      throw redirect({ to: "/admin" });
+      throw redirect({ to: safeAdminRedirect(search.redirect) });
     }
   },
   head: () => ({
@@ -18,6 +25,7 @@ export const Route = createFileRoute("/admin/login")({
 });
 
 function AdminLogin() {
+  const { redirect: redirectTo } = Route.useSearch();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -29,11 +37,17 @@ function AdminLogin() {
     setError("");
     try {
       const result = await adminLogin({ data: { username: username.trim(), password } });
-      if (!result.ok) throw new Error("Login failed");
+      if (!result?.ok) throw new Error("Invalid username or password");
       // Full navigation so the admin session cookie is applied before protected routes load
-      window.location.assign("/admin");
+      window.location.assign(safeAdminRedirect(redirectTo));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid username or password");
+      const message =
+        err instanceof Error && err.message && !err.message.includes("<!doctype")
+          ? err.message.replace(/^Error:\s*/i, "")
+          : "Invalid username or password";
+      setError(
+        message === "Invalid credentials" ? "Invalid username or password" : message,
+      );
       setLoading(false);
     }
   };
@@ -60,6 +74,7 @@ function AdminLogin() {
             onChange={(e) => setUsername(e.target.value)}
             className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
             autoComplete="username"
+            required
           />
         </label>
         <PasswordInput

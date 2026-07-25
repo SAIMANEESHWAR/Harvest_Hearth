@@ -3,27 +3,38 @@ import { getAdminCredentials, loadEnv } from "@/lib/env";
 import bcrypt from "bcryptjs";
 
 let seeding: Promise<void> | null = null;
+let seededFingerprint: string | null = null;
 
 /** Ensures indexes + admin credentials from env only (no hardcoded passwords). */
 export async function ensureSeeded() {
+  loadEnv();
+  const { username, password } = getAdminCredentials();
+  const fingerprint = `${username}:${password}`;
+
+  // Same process already synced these credentials — skip expensive bcrypt/index work
+  if (seededFingerprint === fingerprint) return;
+
   if (!seeding) {
     seeding = (async () => {
-      loadEnv();
       const db = await getDb();
-      const { username, password } = getAdminCredentials();
-      const passwordHash = await bcrypt.hash(password, 10);
+      const existing = await db.collection("admins").findOne({ username });
+      const passwordMatches =
+        existing?.passwordHash &&
+        (await bcrypt.compare(password, existing.passwordHash as string));
 
-      // Sync the env-defined admin account
-      await db.collection("admins").updateOne(
-        { username },
-        {
-          $set: { username, passwordHash, updatedAt: new Date() },
-          $setOnInsert: { createdAt: new Date() },
-        },
-        { upsert: true },
-      );
+      if (!passwordMatches) {
+        const passwordHash = await bcrypt.hash(password, 10);
+        await db.collection("admins").updateOne(
+          { username },
+          {
+            $set: { username, passwordHash, updatedAt: new Date() },
+            $setOnInsert: { createdAt: new Date() },
+          },
+          { upsert: true },
+        );
+      }
 
-      // Remove any other admin users so old hardcoded accounts cannot be used
+      // Keep only the env-defined admin account
       await db.collection("admins").deleteMany({ username: { $ne: username } });
 
       await db.collection("products").createIndex({ slug: 1 }, { unique: true });
@@ -37,10 +48,18 @@ export async function ensureSeeded() {
       await db.collection("complaints").createIndex({ status: 1 });
       await db.collection("bulk_requests").createIndex({ createdAt: -1 });
       await db.collection("bulk_requests").createIndex({ status: 1 });
-    })().catch((err) => {
-      seeding = null;
-      throw err;
-    });
+
+      seededFingerprint = fingerprint;
+    })()
+      .catch((err) => {
+        seeding = null;
+        seededFingerprint = null;
+        throw err;
+      })
+      .finally(() => {
+        seeding = null;
+      });
   }
+
   return seeding;
 }

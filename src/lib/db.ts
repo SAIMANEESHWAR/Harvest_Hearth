@@ -3,7 +3,7 @@ import path from "path";
 import dns from "dns";
 import { MongoClient, type Db } from "mongodb";
 
-config({ path: path.resolve(process.cwd(), ".env") });
+config({ path: path.resolve(process.cwd(), ".env"), override: true });
 
 // Prefer public DNS so mongodb+srv SRV lookups succeed on some Windows networks
 try {
