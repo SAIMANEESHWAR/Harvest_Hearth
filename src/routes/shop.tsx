@@ -33,7 +33,7 @@ function Shop() {
   const navigate = useNavigate({ from: Route.fullPath });
 
   const set = (patch: Record<string, unknown>) =>
-    navigate({ search: (prev) => ({ ...prev, ...patch }) });
+    navigate({ to: ".", search: (prev) => ({ ...prev, ...patch }) });
 
   const filtered = useMemo(() => {
     let list = products.slice();
