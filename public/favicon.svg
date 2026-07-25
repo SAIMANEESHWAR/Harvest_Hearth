@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Harvest & Hearth">
+  <circle cx="32" cy="32" r="32" fill="#2f5d3a"/>
+  <g fill="none" stroke="#f7f3e8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 46V22"/>
+    <path d="M32 24c8-10 18-8 18 2 0 12-12 18-18 20-6-2-18-8-18-20 0-10 10-12 18-2z"/>
+  </g>
+</svg>

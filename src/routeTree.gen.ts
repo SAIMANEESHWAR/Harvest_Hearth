@@ -9,38 +9,34 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WishlistRouteImport } from './routes/wishlist'
-import { Route as StoresRouteImport } from './routes/stores'
-import { Route as ShopRouteImport } from './routes/shop'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as CartRouteImport } from './routes/cart'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as CartRouteImport } from './routes/cart'
+import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as OrderSuccessRouteImport } from './routes/order-success'
+import { Route as ShopRouteImport } from './routes/shop'
+import { Route as StoresRouteImport } from './routes/stores'
+import { Route as WishlistRouteImport } from './routes/wishlist'
+import { Route as AdminAppRouteImport } from './routes/admin/_app'
+import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
+import { Route as AdminAppIndexRouteImport } from './routes/admin/_app/index'
+import { Route as AdminAppBudgetRouteImport } from './routes/admin/_app/budget'
+import { Route as AdminAppCategoriesRouteImport } from './routes/admin/_app/categories'
+import { Route as AdminAppContentRouteImport } from './routes/admin/_app/content'
+import { Route as AdminAppMessagesRouteImport } from './routes/admin/_app/messages'
+import { Route as AdminAppOrdersIndexRouteImport } from './routes/admin/_app/orders.index'
+import { Route as AdminAppOrdersIdRouteImport } from './routes/admin/_app/orders.$id'
+import { Route as AdminAppProductsIndexRouteImport } from './routes/admin/_app/products.index'
+import { Route as AdminAppProductsIdRouteImport } from './routes/admin/_app/products.$id'
+import { Route as AdminAppProductsNewRouteImport } from './routes/admin/_app/products.new'
 
-const WishlistRoute = WishlistRouteImport.update({
-  id: '/wishlist',
-  path: '/wishlist',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StoresRoute = StoresRouteImport.update({
-  id: '/stores',
-  path: '/stores',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShopRoute = ShopRouteImport.update({
-  id: '/shop',
-  path: '/shop',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CartRoute = CartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -48,86 +44,279 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AdminRouteRoute = AdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
+} as any)
+const CartRoute = CartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrderSuccessRoute = OrderSuccessRouteImport.update({
+  id: '/order-success',
+  path: '/order-success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoresRoute = StoresRouteImport.update({
+  id: '/stores',
+  path: '/stores',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WishlistRoute = WishlistRouteImport.update({
+  id: '/wishlist',
+  path: '/wishlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAppRoute = AdminAppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRouteRoute,
 } as any)
 const ProductSlugRoute = ProductSlugRouteImport.update({
   id: '/product/$slug',
   path: '/product/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAppIndexRoute = AdminAppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppBudgetRoute = AdminAppBudgetRouteImport.update({
+  id: '/budget',
+  path: '/budget',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppCategoriesRoute = AdminAppCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppContentRoute = AdminAppContentRouteImport.update({
+  id: '/content',
+  path: '/content',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppMessagesRoute = AdminAppMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppOrdersIndexRoute = AdminAppOrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppOrdersIdRoute = AdminAppOrdersIdRouteImport.update({
+  id: '/orders/$id',
+  path: '/orders/$id',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppProductsIndexRoute = AdminAppProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppProductsIdRoute = AdminAppProductsIdRouteImport.update({
+  id: '/products/$id',
+  path: '/products/$id',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppProductsNewRoute = AdminAppProductsNewRouteImport.update({
+  id: '/products/new',
+  path: '/products/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
+  '/login': typeof LoginRoute
+  '/order-success': typeof OrderSuccessRoute
   '/shop': typeof ShopRoute
   '/stores': typeof StoresRoute
   '/wishlist': typeof WishlistRoute
+  '/admin/login': typeof AdminLoginRoute
   '/product/$slug': typeof ProductSlugRoute
+  '/admin/budget': typeof AdminAppBudgetRoute
+  '/admin/categories': typeof AdminAppCategoriesRoute
+  '/admin/content': typeof AdminAppContentRoute
+  '/admin/messages': typeof AdminAppMessagesRoute
+  '/admin/': typeof AdminAppIndexRoute
+  '/admin/orders/$id': typeof AdminAppOrdersIdRoute
+  '/admin/products/$id': typeof AdminAppProductsIdRoute
+  '/admin/products/new': typeof AdminAppProductsNewRoute
+  '/admin/orders/': typeof AdminAppOrdersIndexRoute
+  '/admin/products/': typeof AdminAppProductsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminAppIndexRoute
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
+  '/login': typeof LoginRoute
+  '/order-success': typeof OrderSuccessRoute
   '/shop': typeof ShopRoute
   '/stores': typeof StoresRoute
   '/wishlist': typeof WishlistRoute
+  '/admin/login': typeof AdminLoginRoute
   '/product/$slug': typeof ProductSlugRoute
+  '/admin/budget': typeof AdminAppBudgetRoute
+  '/admin/categories': typeof AdminAppCategoriesRoute
+  '/admin/content': typeof AdminAppContentRoute
+  '/admin/messages': typeof AdminAppMessagesRoute
+  '/admin/orders/$id': typeof AdminAppOrdersIdRoute
+  '/admin/products/$id': typeof AdminAppProductsIdRoute
+  '/admin/products/new': typeof AdminAppProductsNewRoute
+  '/admin/orders': typeof AdminAppOrdersIndexRoute
+  '/admin/products': typeof AdminAppProductsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
+  '/login': typeof LoginRoute
+  '/order-success': typeof OrderSuccessRoute
   '/shop': typeof ShopRoute
   '/stores': typeof StoresRoute
   '/wishlist': typeof WishlistRoute
+  '/admin/_app': typeof AdminAppRouteWithChildren
+  '/admin/login': typeof AdminLoginRoute
   '/product/$slug': typeof ProductSlugRoute
+  '/admin/_app/budget': typeof AdminAppBudgetRoute
+  '/admin/_app/categories': typeof AdminAppCategoriesRoute
+  '/admin/_app/content': typeof AdminAppContentRoute
+  '/admin/_app/messages': typeof AdminAppMessagesRoute
+  '/admin/_app/': typeof AdminAppIndexRoute
+  '/admin/_app/orders/$id': typeof AdminAppOrdersIdRoute
+  '/admin/_app/products/$id': typeof AdminAppProductsIdRoute
+  '/admin/_app/products/new': typeof AdminAppProductsNewRoute
+  '/admin/_app/orders/': typeof AdminAppOrdersIndexRoute
+  '/admin/_app/products/': typeof AdminAppProductsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/about'
     | '/cart'
+    | '/checkout'
     | '/contact'
+    | '/login'
+    | '/order-success'
     | '/shop'
     | '/stores'
     | '/wishlist'
+    | '/admin/login'
     | '/product/$slug'
+    | '/admin/budget'
+    | '/admin/categories'
+    | '/admin/content'
+    | '/admin/messages'
+    | '/admin/'
+    | '/admin/orders/$id'
+    | '/admin/products/$id'
+    | '/admin/products/new'
+    | '/admin/orders/'
+    | '/admin/products/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/about'
     | '/cart'
+    | '/checkout'
     | '/contact'
+    | '/login'
+    | '/order-success'
     | '/shop'
     | '/stores'
     | '/wishlist'
+    | '/admin/login'
     | '/product/$slug'
+    | '/admin/budget'
+    | '/admin/categories'
+    | '/admin/content'
+    | '/admin/messages'
+    | '/admin/orders/$id'
+    | '/admin/products/$id'
+    | '/admin/products/new'
+    | '/admin/orders'
+    | '/admin/products'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/about'
     | '/cart'
+    | '/checkout'
     | '/contact'
+    | '/login'
+    | '/order-success'
     | '/shop'
     | '/stores'
     | '/wishlist'
+    | '/admin/_app'
+    | '/admin/login'
     | '/product/$slug'
+    | '/admin/_app/budget'
+    | '/admin/_app/categories'
+    | '/admin/_app/content'
+    | '/admin/_app/messages'
+    | '/admin/_app/'
+    | '/admin/_app/orders/$id'
+    | '/admin/_app/products/$id'
+    | '/admin/_app/products/new'
+    | '/admin/_app/orders/'
+    | '/admin/_app/products/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRouteRoute: typeof AdminRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   CartRoute: typeof CartRoute
+  CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
+  LoginRoute: typeof LoginRoute
+  OrderSuccessRoute: typeof OrderSuccessRoute
   ShopRoute: typeof ShopRoute
   StoresRoute: typeof StoresRoute
   WishlistRoute: typeof WishlistRoute
@@ -136,39 +325,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/wishlist': {
-      id: '/wishlist'
-      path: '/wishlist'
-      fullPath: '/wishlist'
-      preLoaderRoute: typeof WishlistRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/stores': {
-      id: '/stores'
-      path: '/stores'
-      fullPath: '/stores'
-      preLoaderRoute: typeof StoresRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shop': {
-      id: '/shop'
-      path: '/shop'
-      fullPath: '/shop'
-      preLoaderRoute: typeof ShopRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cart': {
-      id: '/cart'
-      path: '/cart'
-      fullPath: '/cart'
-      preLoaderRoute: typeof CartRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -178,12 +339,82 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/cart': {
+      id: '/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/order-success': {
+      id: '/order-success'
+      path: '/order-success'
+      fullPath: '/order-success'
+      preLoaderRoute: typeof OrderSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stores': {
+      id: '/stores'
+      path: '/stores'
+      fullPath: '/stores'
+      preLoaderRoute: typeof StoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wishlist': {
+      id: '/wishlist'
+      path: '/wishlist'
+      fullPath: '/wishlist'
+      preLoaderRoute: typeof WishlistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/_app': {
+      id: '/admin/_app'
+      path: ''
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminAppRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/product/$slug': {
       id: '/product/$slug'
@@ -192,14 +423,132 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/_app/': {
+      id: '/admin/_app/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminAppIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/budget': {
+      id: '/admin/_app/budget'
+      path: '/budget'
+      fullPath: '/admin/budget'
+      preLoaderRoute: typeof AdminAppBudgetRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/categories': {
+      id: '/admin/_app/categories'
+      path: '/categories'
+      fullPath: '/admin/categories'
+      preLoaderRoute: typeof AdminAppCategoriesRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/content': {
+      id: '/admin/_app/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AdminAppContentRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/messages': {
+      id: '/admin/_app/messages'
+      path: '/messages'
+      fullPath: '/admin/messages'
+      preLoaderRoute: typeof AdminAppMessagesRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/orders/': {
+      id: '/admin/_app/orders/'
+      path: '/orders'
+      fullPath: '/admin/orders/'
+      preLoaderRoute: typeof AdminAppOrdersIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/orders/$id': {
+      id: '/admin/_app/orders/$id'
+      path: '/orders/$id'
+      fullPath: '/admin/orders/$id'
+      preLoaderRoute: typeof AdminAppOrdersIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/products/': {
+      id: '/admin/_app/products/'
+      path: '/products'
+      fullPath: '/admin/products/'
+      preLoaderRoute: typeof AdminAppProductsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/products/$id': {
+      id: '/admin/_app/products/$id'
+      path: '/products/$id'
+      fullPath: '/admin/products/$id'
+      preLoaderRoute: typeof AdminAppProductsIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/products/new': {
+      id: '/admin/_app/products/new'
+      path: '/products/new'
+      fullPath: '/admin/products/new'
+      preLoaderRoute: typeof AdminAppProductsNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
   }
 }
 
+interface AdminAppRouteChildren {
+  AdminAppBudgetRoute: typeof AdminAppBudgetRoute
+  AdminAppCategoriesRoute: typeof AdminAppCategoriesRoute
+  AdminAppContentRoute: typeof AdminAppContentRoute
+  AdminAppMessagesRoute: typeof AdminAppMessagesRoute
+  AdminAppIndexRoute: typeof AdminAppIndexRoute
+  AdminAppOrdersIdRoute: typeof AdminAppOrdersIdRoute
+  AdminAppProductsIdRoute: typeof AdminAppProductsIdRoute
+  AdminAppProductsNewRoute: typeof AdminAppProductsNewRoute
+  AdminAppOrdersIndexRoute: typeof AdminAppOrdersIndexRoute
+  AdminAppProductsIndexRoute: typeof AdminAppProductsIndexRoute
+}
+
+const AdminAppRouteChildren: AdminAppRouteChildren = {
+  AdminAppBudgetRoute: AdminAppBudgetRoute,
+  AdminAppCategoriesRoute: AdminAppCategoriesRoute,
+  AdminAppContentRoute: AdminAppContentRoute,
+  AdminAppMessagesRoute: AdminAppMessagesRoute,
+  AdminAppIndexRoute: AdminAppIndexRoute,
+  AdminAppOrdersIdRoute: AdminAppOrdersIdRoute,
+  AdminAppProductsIdRoute: AdminAppProductsIdRoute,
+  AdminAppProductsNewRoute: AdminAppProductsNewRoute,
+  AdminAppOrdersIndexRoute: AdminAppOrdersIndexRoute,
+  AdminAppProductsIndexRoute: AdminAppProductsIndexRoute,
+}
+
+const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(
+  AdminAppRouteChildren,
+)
+
+interface AdminRouteRouteChildren {
+  AdminAppRoute: typeof AdminAppRouteWithChildren
+  AdminLoginRoute: typeof AdminLoginRoute
+}
+
+const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminAppRoute: AdminAppRouteWithChildren,
+  AdminLoginRoute: AdminLoginRoute,
+}
+
+const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
+  AdminRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRouteRoute: AdminRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   CartRoute: CartRoute,
+  CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
+  LoginRoute: LoginRoute,
+  OrderSuccessRoute: OrderSuccessRoute,
   ShopRoute: ShopRoute,
   StoresRoute: StoresRoute,
   WishlistRoute: WishlistRoute,
@@ -208,3 +557,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

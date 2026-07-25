@@ -1,18 +1,21 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Heart, Leaf, Minus, Plus, ShoppingBag, Sparkles, Truck } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { ProductCard } from "@/components/site/ProductCard";
-import { findProduct, relatedProducts } from "@/data/catalog";
+import { getProductBySlug, getProducts } from "@/api/catalog";
 import { useShop, formatINR } from "@/store/shop";
+import { addToCart, toggleWishlist } from "@/lib/shop-actions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/product/$slug")({
-  loader: ({ params }) => {
-    const product = findProduct(params.slug);
+  loader: async ({ params }) => {
+    const product = await getProductBySlug({ data: { slug: params.slug } });
     if (!product) throw notFound();
-    return { product };
+    const related = (await getProducts({ data: { category: product.category } }))
+      .filter((p) => p.id !== product.id)
+      .slice(0, 4);
+    return { product, related };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
@@ -35,33 +38,48 @@ export const Route = createFileRoute("/product/$slug")({
 });
 
 function ProductDetail() {
-  const { product } = Route.useLoaderData();
+  const { product, related } = Route.useLoaderData();
   const [qty, setQty] = useState(1);
-  const addToCart = useShop((s) => s.addToCart);
-  const toggleWishlist = useShop((s) => s.toggleWishlist);
   const wished = useShop((s) => s.wishlist.includes(product.id));
 
-  const related = relatedProducts(product);
   const discount =
     product.originalPrice && product.originalPrice > product.price
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
       : 0;
 
   const add = () => {
-    addToCart(
-      { id: product.id, slug: product.slug, name: product.name, unit: product.unit, price: product.price, image: product.image },
+    void addToCart(
+      {
+        id: product.id,
+        slug: product.slug,
+        name: product.name,
+        unit: product.unit,
+        price: product.price,
+        image: product.image,
+      },
       qty,
     );
-    toast.success(`Added ${qty} × ${product.name}`);
   };
 
   return (
     <SiteLayout>
       <section className="container-farm py-8">
         <nav className="text-sm text-muted-foreground mb-6">
-          <Link to="/" className="hover:text-primary">Home</Link> <span className="mx-1">/</span>
-          <Link to="/shop" className="hover:text-primary">Shop</Link> <span className="mx-1">/</span>
-          <Link to="/shop" search={{ category: product.category }} className="hover:text-primary">{product.categoryName}</Link>
+          <Link to="/" className="hover:text-primary">
+            Home
+          </Link>{" "}
+          <span className="mx-1">/</span>
+          <Link to="/shop" className="hover:text-primary">
+            Shop
+          </Link>{" "}
+          <span className="mx-1">/</span>
+          <Link
+            to="/shop"
+            search={{ category: product.category }}
+            className="hover:text-primary"
+          >
+            {product.categoryName}
+          </Link>
         </nav>
 
         <div className="grid gap-10 lg:grid-cols-2">
@@ -74,9 +92,20 @@ function ProductDetail() {
               className="rounded-[2rem] object-cover w-full aspect-square"
             />
             <div className="absolute top-4 left-4 flex flex-col gap-1.5">
-              {product.organic && <span className="chip-organic"><Leaf className="h-3 w-3" /> Organic</span>}
+              {product.organic && (
+                <span className="chip-organic">
+                  <Leaf className="h-3 w-3" /> Organic
+                </span>
+              )}
               {product.seasonal && (
-                <span className="chip-organic" style={{ background: "color-mix(in oklab, var(--sun) 30%, var(--cream))", color: "var(--earth)", borderColor: "color-mix(in oklab, var(--sun) 55%, transparent)" }}>
+                <span
+                  className="chip-organic"
+                  style={{
+                    background: "color-mix(in oklab, var(--sun) 30%, var(--cream))",
+                    color: "var(--earth)",
+                    borderColor: "color-mix(in oklab, var(--sun) 55%, transparent)",
+                  }}
+                >
                   <Sparkles className="h-3 w-3" /> Seasonal
                 </span>
               )}
@@ -84,14 +113,20 @@ function ProductDetail() {
           </div>
 
           <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">{product.categoryName}</div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">
+              {product.categoryName}
+            </div>
             <h1 className="font-display text-4xl sm:text-5xl mt-2">{product.name}</h1>
             <div className="mt-4 flex items-baseline gap-3">
               <span className="font-display text-3xl text-primary">{formatINR(product.price)}</span>
               {product.originalPrice && product.originalPrice > product.price && (
                 <>
-                  <span className="text-muted-foreground line-through">{formatINR(product.originalPrice)}</span>
-                  <span className="rounded-full bg-terracotta/10 text-terracotta text-xs font-semibold px-2 py-1">−{discount}%</span>
+                  <span className="text-muted-foreground line-through">
+                    {formatINR(product.originalPrice)}
+                  </span>
+                  <span className="rounded-full bg-terracotta/10 text-terracotta text-xs font-semibold px-2 py-1">
+                    −{discount}%
+                  </span>
                 </>
               )}
               <span className="text-sm text-muted-foreground ml-auto">{product.unit}</span>
@@ -139,7 +174,7 @@ function ProductDetail() {
                 <ShoppingBag className="h-4 w-4" /> Add to cart
               </button>
               <button
-                onClick={() => toggleWishlist(product.id)}
+                onClick={() => void toggleWishlist(product.id)}
                 className={cn(
                   "grid h-11 w-11 place-items-center rounded-full border border-border hover:bg-secondary",
                   wished && "text-terracotta",
@@ -161,7 +196,9 @@ function ProductDetail() {
           <div className="mt-16">
             <h2 className="font-display text-3xl mb-6">You may also like</h2>
             <div className="grid gap-5 grid-cols-2 md:grid-cols-4">
-              {related.map((p) => <ProductCard key={p.id} product={p} />)}
+              {related.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
             </div>
           </div>
         )}

@@ -4,7 +4,7 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { useMemo } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { ProductCard } from "@/components/site/ProductCard";
-import { categories, products } from "@/data/catalog";
+import { getCategories, getProducts } from "@/api/catalog";
 import { cn } from "@/lib/utils";
 
 const searchSchema = z.object({
@@ -17,10 +17,18 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/shop")({
   validateSearch: (s) => searchSchema.parse(s),
+  loader: async () => {
+    const [categories, products] = await Promise.all([getCategories(), getProducts()]);
+    return { categories, products };
+  },
   head: () => ({
     meta: [
       { title: "Shop fresh organic produce — Harvest & Hearth" },
-      { name: "description", content: "Browse fresh vegetables, fruits, greens, herbs and pantry staples from our organic farm. Filter by category, price and season." },
+      {
+        name: "description",
+        content:
+          "Browse fresh vegetables, fruits, greens, herbs and pantry staples from our organic farm. Filter by category, price and season.",
+      },
       { property: "og:title", content: "Shop the harvest — Harvest & Hearth" },
       { property: "og:description", content: "Fresh organic produce, delivered within 24 hours of harvest." },
     ],
@@ -29,6 +37,7 @@ export const Route = createFileRoute("/shop")({
 });
 
 function Shop() {
+  const { categories, products } = Route.useLoaderData();
   const { q, category, sort, organic, seasonal } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
 
@@ -50,13 +59,19 @@ function Shop() {
       );
     }
     switch (sort) {
-      case "price-asc": list.sort((a, b) => a.price - b.price); break;
-      case "price-desc": list.sort((a, b) => b.price - a.price); break;
-      case "newest": list.reverse(); break;
-      default: break;
+      case "price-asc":
+        list.sort((a, b) => a.price - b.price);
+        break;
+      case "price-desc":
+        list.sort((a, b) => b.price - a.price);
+        break;
+      case "newest":
+        break;
+      default:
+        break;
     }
     return list;
-  }, [q, category, sort, organic, seasonal]);
+  }, [products, q, category, sort, organic, seasonal]);
 
   return (
     <SiteLayout>
@@ -78,7 +93,6 @@ function Shop() {
         </div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[240px_1fr]">
-          {/* Filters */}
           <aside className="surface-card p-5 h-fit lg:sticky lg:top-24">
             <div className="flex items-center gap-2 mb-4">
               <SlidersHorizontal className="h-4 w-4 text-primary" />
@@ -138,7 +152,6 @@ function Shop() {
             )}
           </aside>
 
-          {/* Grid */}
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="text-sm text-muted-foreground">
@@ -146,7 +159,9 @@ function Shop() {
               </div>
               <select
                 value={sort ?? "recommended"}
-                onChange={(e) => set({ sort: e.target.value === "recommended" ? undefined : e.target.value })}
+                onChange={(e) =>
+                  set({ sort: e.target.value === "recommended" ? undefined : e.target.value })
+                }
                 className="rounded-full bg-card border border-border px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
               >
                 <option value="recommended">Recommended</option>
@@ -159,11 +174,15 @@ function Shop() {
             {filtered.length === 0 ? (
               <div className="surface-card p-10 text-center">
                 <div className="font-display text-2xl">No matches</div>
-                <p className="text-muted-foreground mt-2">Try clearing filters or searching for something else.</p>
+                <p className="text-muted-foreground mt-2">
+                  Try clearing filters or searching for something else.
+                </p>
               </div>
             ) : (
               <div className="grid gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-                {filtered.map((p) => <ProductCard key={p.id} product={p} />)}
+                {filtered.map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
               </div>
             )}
           </div>

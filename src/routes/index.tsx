@@ -2,23 +2,36 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Leaf, Sprout, Truck, ShieldCheck, HeartHandshake, Sun } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { ProductCard } from "@/components/site/ProductCard";
-import { categories, products, stores, BUSINESS } from "@/data/catalog";
+import { getCategories, getProducts } from "@/api/catalog";
+import { getSiteSettings } from "@/api/site";
 import heroImg from "@/assets/hero-farm.jpg";
 import storyImg from "@/assets/farm-story.jpg";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Harvest & Hearth — Fresh Organic Produce, Farm to Home" },
-      { name: "description", content: "Order fresh organic vegetables, fruits, greens and pantry staples from our family farm. Home delivery and store pickup." },
-      { property: "og:title", content: "Harvest & Hearth — Fresh from our farm to your home" },
-      { property: "og:description", content: "Family-run organic farm. Seasonal produce delivered within 24 hours of harvest." },
-    ],
-  }),
+  loader: async () => {
+    const [categories, products, site] = await Promise.all([
+      getCategories(),
+      getProducts(),
+      getSiteSettings(),
+    ]);
+    return { categories, products, site };
+  },
+  head: ({ loaderData }) => {
+    const name = loaderData?.site.businessName ?? "Harvest & Hearth";
+    return {
+      meta: [
+        { title: `${name} — Fresh Organic Produce, Farm to Home` },
+        { name: "description", content: loaderData?.site.heroSubtitle ?? "" },
+        { property: "og:title", content: `${name} — Fresh from our farm to your home` },
+        { property: "og:description", content: loaderData?.site.tagline ?? "" },
+      ],
+    };
+  },
   component: Home,
 });
 
 function Home() {
+  const { categories, products, site } = Route.useLoaderData();
   const featured = products.filter((p) => p.featured).slice(0, 8);
   const seasonal = products.filter((p) => p.seasonal).slice(0, 4);
 
@@ -29,16 +42,15 @@ function Home() {
         <div className="container-farm pt-8 md:pt-14 pb-16 md:pb-24 grid gap-10 lg:grid-cols-[1.05fr_1fr] items-center">
           <div>
             <span className="chip-organic mb-5">
-              <Leaf className="h-3 w-3" /> Naturally grown · Family farm
+              <Leaf className="h-3 w-3" /> {site.heroEyebrow}
             </span>
             <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl leading-[1.02] tracking-tight">
-              Fresh from our{" "}
-              <span className="italic text-primary">farm</span>
-              <br /> to your home.
+              <span className="font-accent italic font-semibold text-leaf">{site.heroAccent1}</span>{" "}
+              {site.heroMiddle}{" "}
+              <span className="font-accent italic font-semibold text-leaf">{site.heroAccent2}</span>
+              <br /> {site.heroLine2}
             </h1>
-            <p className="mt-5 text-lg text-muted-foreground max-w-xl">
-              Seasonal vegetables, tree-ripened fruits, hand-cut greens and pantry staples — picked at peak flavor and delivered within 24 hours of harvest.
-            </p>
+            <p className="mt-5 text-lg text-muted-foreground max-w-xl">{site.heroSubtitle}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/shop"
@@ -56,7 +68,7 @@ function Home() {
             <div className="mt-10 grid grid-cols-3 gap-4 max-w-md">
               {[
                 { n: "24h", l: "From harvest" },
-                { n: "2", l: "Local stores" },
+                { n: "2", l: "Locations" },
                 { n: "100%", l: "Naturally grown" },
               ].map((s) => (
                 <div key={s.l}>
@@ -93,7 +105,7 @@ function Home() {
         <div className="flex items-end justify-between gap-4 mb-8">
           <div>
             <h2 className="font-display text-3xl sm:text-4xl">Shop by category</h2>
-            <p className="text-muted-foreground mt-2">Six aisles of goodness, grown by us or our farming neighbors.</p>
+            <p className="text-muted-foreground mt-2">Aisles of goodness, grown by us or our farming neighbors.</p>
           </div>
           <Link to="/shop" className="hidden sm:inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
             All products <ArrowRight className="h-4 w-4" />
@@ -186,13 +198,8 @@ function Home() {
         />
         <div>
           <span className="chip-organic">Our story</span>
-          <h2 className="font-display text-3xl sm:text-4xl mt-3">Three generations. One patch of soil.</h2>
-          <p className="mt-4 text-muted-foreground">
-            What started as a two-acre kitchen garden is now a working organic farm feeding hundreds of families every week. We still grow in small batches, still harvest by hand, and still believe the best tomato is the one that never sees a truck.
-          </p>
-          <p className="mt-3 text-muted-foreground">
-            Every order supports composting, cover-cropping and fair wages for the people who grow your food.
-          </p>
+          <h2 className="font-display text-3xl sm:text-4xl mt-3">{site.storyHeading}</h2>
+          <p className="mt-4 text-muted-foreground">{site.storyTeaser}</p>
           <Link to="/about" className="inline-flex items-center gap-1 mt-6 text-primary font-medium hover:underline">
             Read our full story <ArrowRight className="h-4 w-4" />
           </Link>
@@ -214,24 +221,19 @@ function Home() {
         </section>
       )}
 
-      {/* Stores */}
+      {/* Locations */}
       <section className="container-farm py-14">
-        <h2 className="font-display text-3xl sm:text-4xl mb-8">Visit our stores</h2>
+        <h2 className="font-display text-3xl sm:text-4xl mb-8">Farm & market</h2>
         <div className="grid gap-5 md:grid-cols-2">
-          {stores.map((s) => (
+          {site.locations.map((s) => (
             <div key={s.id} className="surface-card p-6">
-              <div className="font-display text-xl">{s.name}</div>
-              <div className="text-sm text-muted-foreground mt-1">{s.address}</div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                {s.type === "farm" ? "Farm" : "Market"}
+              </div>
+              <div className="font-display text-xl mt-1">{s.name}</div>
+              <div className="text-sm text-muted-foreground mt-2">{s.address}</div>
               <div className="text-sm mt-3">{s.hours}</div>
               <div className="text-sm text-muted-foreground">{s.phone}</div>
-              <div className="flex flex-wrap gap-2 mt-4">
-                {s.areas.map((a) => (
-                  <span key={a} className="text-xs rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">{a}</span>
-                ))}
-              </div>
-              <a href={s.mapsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 mt-5 text-sm text-primary font-medium hover:underline">
-                Get directions <ArrowRight className="h-4 w-4" />
-              </a>
             </div>
           ))}
         </div>
@@ -259,7 +261,7 @@ function Home() {
               Subscribe
             </button>
           </form>
-          <div className="mt-4 text-xs opacity-80">Or <a href={`https://wa.me/${BUSINESS.whatsapp}`} className="underline">message us on WhatsApp</a></div>
+          <div className="mt-4 text-xs opacity-80">Or <a href={`https://wa.me/${site.whatsapp}`} className="underline">message us on WhatsApp</a></div>
         </div>
       </section>
     </SiteLayout>

@@ -1,62 +1,53 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import type { CartItem, CustomerUser } from "@/lib/types";
 
-export type CartItem = {
-  id: string;
-  slug: string;
-  name: string;
-  unit: string;
-  price: number;
-  image: string;
-  quantity: number;
-};
+export type { CartItem, CustomerUser };
 
 type ShopState = {
+  user: CustomerUser | null;
   cart: CartItem[];
-  wishlist: string[]; // product ids
-  addToCart: (item: Omit<CartItem, "quantity">, qty?: number) => void;
-  updateQty: (id: string, qty: number) => void;
-  removeFromCart: (id: string) => void;
-  clearCart: () => void;
-  toggleWishlist: (id: string) => void;
-  isWishlisted: (id: string) => boolean;
+  wishlist: string[];
+  authReady: boolean;
+  setAuthReady: (ready: boolean) => void;
+  setSession: (payload: {
+    user: CustomerUser | null;
+    cart?: CartItem[];
+    wishlist?: string[];
+  }) => void;
+  setCartWishlist: (cart: CartItem[], wishlist: string[]) => void;
+  /** Local-only helpers used before sync / for guests before redirect */
+  setLocalCart: (cart: CartItem[]) => void;
+  setLocalWishlist: (wishlist: string[]) => void;
+  clearLocalShop: () => void;
 };
 
 export const useShop = create<ShopState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
+      user: null,
       cart: [],
       wishlist: [],
-      addToCart: (item, qty = 1) =>
-        set((s) => {
-          const existing = s.cart.find((c) => c.id === item.id);
-          if (existing) {
-            return {
-              cart: s.cart.map((c) =>
-                c.id === item.id ? { ...c, quantity: c.quantity + qty } : c,
-              ),
-            };
-          }
-          return { cart: [...s.cart, { ...item, quantity: qty }] };
-        }),
-      updateQty: (id, qty) =>
+      authReady: false,
+      setAuthReady: (authReady) => set({ authReady }),
+      setSession: ({ user, cart, wishlist }) =>
         set((s) => ({
-          cart: s.cart
-            .map((c) => (c.id === id ? { ...c, quantity: Math.max(1, qty) } : c))
-            .filter((c) => c.quantity > 0),
+          user,
+          cart: cart ?? (user ? s.cart : []),
+          wishlist: wishlist ?? (user ? s.wishlist : []),
         })),
-      removeFromCart: (id) => set((s) => ({ cart: s.cart.filter((c) => c.id !== id) })),
-      clearCart: () => set({ cart: [] }),
-      toggleWishlist: (id) =>
-        set((s) => ({
-          wishlist: s.wishlist.includes(id)
-            ? s.wishlist.filter((x) => x !== id)
-            : [...s.wishlist, id],
-        })),
-      isWishlisted: (id) => get().wishlist.includes(id),
+      setCartWishlist: (cart, wishlist) => set({ cart, wishlist }),
+      setLocalCart: (cart) => set({ cart }),
+      setLocalWishlist: (wishlist) => set({ wishlist }),
+      clearLocalShop: () => set({ user: null, cart: [], wishlist: [] }),
     }),
     {
-      name: "hh-shop",
+      name: "hh-shop-v2",
+      partialize: (s) => ({
+        // Keep guest draft only; logged-in state reloads from Mongo
+        cart: s.user ? [] : s.cart,
+        wishlist: s.user ? [] : s.wishlist,
+      }),
       storage: createJSONStorage(() =>
         typeof window !== "undefined" ? window.localStorage : (undefined as unknown as Storage),
       ),
@@ -72,4 +63,8 @@ export const cartTotals = (cart: CartItem[]) => {
 };
 
 export const formatINR = (n: number) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(n);
