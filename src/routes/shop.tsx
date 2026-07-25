@@ -173,9 +173,13 @@ function Shop() {
 
             {filtered.length === 0 ? (
               <div className="surface-card p-10 text-center">
-                <div className="font-display text-2xl">No matches</div>
+                <div className="font-display text-2xl">
+                  {products.length === 0 ? "No products yet" : "No matches"}
+                </div>
                 <p className="text-muted-foreground mt-2">
-                  Try clearing filters or searching for something else.
+                  {products.length === 0
+                    ? "Add products in the admin dashboard — they load from MongoDB Atlas."
+                    : "Try clearing filters or searching for something else."}
                 </p>
               </div>
             ) : (

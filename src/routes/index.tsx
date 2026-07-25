@@ -147,11 +147,17 @@ function Home() {
             View all <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {featured.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
+        {featured.length === 0 ? (
+          <div className="surface-card p-10 text-center text-muted-foreground">
+            No featured products in the cloud catalog yet. Add them from Admin → Products.
+          </div>
+        ) : (
+          <div className="grid gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {featured.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Why us */}
