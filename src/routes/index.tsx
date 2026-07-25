@@ -2,12 +2,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Leaf, Sprout, Truck, ShieldCheck, HeartHandshake, Sun } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { ProductCard } from "@/components/site/ProductCard";
+import { EmptyState } from "@/components/site/EmptyState";
+import { HomeFeaturedSkeleton } from "@/components/site/LoadingSkeletons";
 import { getCategories, getProducts } from "@/api/catalog";
 import { getSiteSettings } from "@/api/site";
 import heroImg from "@/assets/hero-farm.jpg";
 import storyImg from "@/assets/farm-story.jpg";
 
 export const Route = createFileRoute("/")({
+  pendingComponent: HomeFeaturedSkeleton,
   loader: async () => {
     const [categories, products, site] = await Promise.all([
       getCategories(),
@@ -46,9 +49,9 @@ function Home() {
             </span>
             <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl leading-[1.02] tracking-tight">
               <span className="font-accent italic font-semibold text-leaf">{site.heroAccent1}</span>{" "}
-              {site.heroMiddle}{" "}
+              <span className="not-italic font-normal">{site.heroMiddle}</span>{" "}
               <span className="font-accent italic font-semibold text-leaf">{site.heroAccent2}</span>
-              <br /> {site.heroLine2}
+              <br /> <span className="not-italic font-normal">{site.heroLine2}</span>
             </h1>
             <p className="mt-5 text-lg text-muted-foreground max-w-xl">{site.heroSubtitle}</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -148,9 +151,19 @@ function Home() {
           </Link>
         </div>
         {featured.length === 0 ? (
-          <div className="surface-card p-10 text-center text-muted-foreground">
-            No featured products in the cloud catalog yet. Add them from Admin → Products.
-          </div>
+          <EmptyState
+            kind="tomato"
+            title="Harvest coming soon"
+            description="We're stocking the baskets. Browse categories or send a bulk request meanwhile."
+            action={
+              <Link
+                to="/contact"
+                className="inline-flex rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium"
+              >
+                Bulk requests
+              </Link>
+            }
+          />
         ) : (
           <div className="grid gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {featured.map((p) => (

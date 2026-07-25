@@ -3,11 +3,13 @@ import { useEffect, useState } from "react";
 import { Pencil, Save } from "lucide-react";
 import { toast } from "sonner";
 import { getSiteSettings, saveSiteSettings } from "@/api/site";
+import { AdminFormSkeleton } from "@/components/site/LoadingSkeletons";
 import type { SiteLocation, SiteSettings } from "@/lib/types";
 import { useSite } from "@/store/site";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/_app/content")({
+  pendingComponent: AdminFormSkeleton,
   loader: () => getSiteSettings(),
   component: SiteContentAdmin,
 });
@@ -66,11 +68,6 @@ function SiteContentAdmin() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl">Site content</h1>
-          <p className="text-muted-foreground mt-1">
-            {editing
-              ? "Editing unlocked — update fields, then click Save."
-              : "Content is locked. Click Edit to make changes."}
-          </p>
         </div>
         <div className="flex items-center gap-2">
           {!editing ? (

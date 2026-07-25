@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { listOrders, updateOrderStatus } from "@/api/orders";
+import { EmptyState } from "@/components/site/EmptyState";
+import { AdminListSkeleton } from "@/components/site/LoadingSkeletons";
 import { formatINR } from "@/store/shop";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -10,6 +12,7 @@ export const Route = createFileRoute("/admin/_app/orders/")({
     status: typeof s.status === "string" ? s.status : undefined,
   }),
   loaderDeps: ({ search }) => ({ status: search.status }),
+  pendingComponent: AdminListSkeleton,
   loader: ({ deps }) => listOrders({ data: { status: deps.status, limit: 100 } }),
   component: AdminOrders,
 });
@@ -33,7 +36,6 @@ function AdminOrders() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-3xl">Orders</h1>
-        <p className="text-muted-foreground mt-1">Track and update fulfillment status</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -64,7 +66,11 @@ function AdminOrders() {
 
       <div className="space-y-3">
         {orders.length === 0 && (
-          <div className="surface-card p-8 text-center text-muted-foreground">No orders found.</div>
+          <EmptyState
+            kind="orders"
+            title="No orders yet"
+            description="When customers place orders from the shop, they’ll show up here."
+          />
         )}
         {orders.map((o) => (
           <div key={o.id} className="surface-card p-4 md:p-5">

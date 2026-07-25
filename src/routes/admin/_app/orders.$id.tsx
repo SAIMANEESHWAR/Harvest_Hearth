@@ -1,10 +1,12 @@
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { getOrder, updateOrderStatus } from "@/api/orders";
+import { AdminListSkeleton } from "@/components/site/LoadingSkeletons";
 import { formatINR } from "@/store/shop";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/_app/orders/$id")({
+  pendingComponent: AdminListSkeleton,
   loader: async ({ params }) => {
     const order = await getOrder({ data: { id: params.id } });
     if (!order) throw notFound();

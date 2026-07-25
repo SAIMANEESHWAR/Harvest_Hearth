@@ -1,9 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { useMemo } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { ProductCard } from "@/components/site/ProductCard";
+import { EmptyState } from "@/components/site/EmptyState";
+import { ShopPageSkeleton } from "@/components/site/LoadingSkeletons";
 import { getCategories, getProducts } from "@/api/catalog";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +19,7 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/shop")({
   validateSearch: (s) => searchSchema.parse(s),
+  pendingComponent: ShopPageSkeleton,
   loader: async () => {
     const [categories, products] = await Promise.all([getCategories(), getProducts()]);
     return { categories, products };
@@ -172,16 +175,33 @@ function Shop() {
             </div>
 
             {filtered.length === 0 ? (
-              <div className="surface-card p-10 text-center">
-                <div className="font-display text-2xl">
-                  {products.length === 0 ? "No products yet" : "No matches"}
-                </div>
-                <p className="text-muted-foreground mt-2">
-                  {products.length === 0
-                    ? "Add products in the admin dashboard — they load from MongoDB Atlas."
-                    : "Try clearing filters or searching for something else."}
-                </p>
-              </div>
+              <EmptyState
+                kind={products.length === 0 ? "products" : "salad"}
+                title={products.length === 0 ? "No products yet" : "No matches"}
+                description={
+                  products.length === 0
+                    ? "Fresh harvest is on the way. Check back soon or ask us about bulk requests."
+                    : "Try clearing filters or searching for something else."
+                }
+                action={
+                  products.length === 0 ? (
+                    <Link
+                      to="/contact"
+                      className="inline-flex rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium"
+                    >
+                      Request bulk order
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => set({ q: undefined, category: undefined, organic: undefined, seasonal: undefined })}
+                      className="inline-flex rounded-full border border-border px-5 py-2.5 text-sm font-medium hover:bg-secondary"
+                    >
+                      Clear filters
+                    </button>
+                  )
+                }
+              />
             ) : (
               <div className="grid gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
                 {filtered.map((p) => (

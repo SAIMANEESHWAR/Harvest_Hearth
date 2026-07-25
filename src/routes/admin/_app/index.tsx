@@ -3,30 +3,32 @@ import { MessageSquare, Package, ShoppingBag, TrendingUp, Clock } from "lucide-r
 import { getBudgetStats } from "@/api/analytics";
 import { listComplaints } from "@/api/complaints";
 import { listOrders } from "@/api/orders";
+import { EmptyState } from "@/components/site/EmptyState";
+import { AdminDashboardSkeleton } from "@/components/site/LoadingSkeletons";
 import { formatINR } from "@/store/shop";
 import { ORDER_STATUSES } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/_app/")({
+  pendingComponent: AdminDashboardSkeleton,
   loader: async () => {
-    const [stats, orders, complaints] = await Promise.all([
+    const [stats, orders, bulkRequests] = await Promise.all([
       getBudgetStats({ data: { days: 30 } }),
       listOrders({ data: { limit: 8 } }),
       listComplaints({ data: { limit: 5 } }),
     ]);
-    const newComplaints = complaints.filter((c) => c.status === "new").length;
-    return { stats, orders, complaints, newComplaints };
+    const newRequests = bulkRequests.filter((c) => c.status === "new").length;
+    return { stats, orders, bulkRequests, newRequests };
   },
   component: AdminDashboard,
 });
 
 function AdminDashboard() {
-  const { stats, orders, complaints, newComplaints } = Route.useLoaderData();
+  const { stats, orders, bulkRequests, newRequests } = Route.useLoaderData();
 
   return (
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-3xl md:text-4xl">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Last 30 days overview</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -35,7 +37,7 @@ function AdminDashboard() {
           { label: "Orders", value: String(stats.orderCount), icon: ShoppingBag },
           { label: "Avg order", value: formatINR(stats.avgOrderValue), icon: Package },
           { label: "In progress", value: String(stats.pendingCount), icon: Clock },
-          { label: "New messages", value: String(newComplaints), icon: MessageSquare },
+          { label: "New bulk requests", value: String(newRequests), icon: MessageSquare },
         ].map((s) => (
           <div key={s.label} className="surface-card p-5">
             <div className="flex items-center justify-between">
@@ -80,7 +82,12 @@ function AdminDashboard() {
           </div>
           <div className="divide-y divide-border">
             {orders.length === 0 && (
-              <p className="text-sm text-muted-foreground py-4">No orders yet.</p>
+              <EmptyState
+                kind="orders"
+                title="No orders yet"
+                description="New shop orders will appear here."
+                className="border-0 shadow-none bg-transparent"
+              />
             )}
             {orders.map((o) => (
               <Link
@@ -107,20 +114,27 @@ function AdminDashboard() {
 
       <div className="surface-card p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display text-xl">Recent messages</h2>
+          <h2 className="font-display text-xl">Recent bulk requests</h2>
           <Link to="/admin/messages" className="text-sm text-primary hover:underline">
             View all
           </Link>
         </div>
         <div className="divide-y divide-border">
-          {complaints.length === 0 && (
-            <p className="text-sm text-muted-foreground py-4">No complaints yet.</p>
+          {bulkRequests.length === 0 && (
+            <EmptyState
+              kind="clipboard"
+              title="No bulk requests yet"
+              description="Enquiries from the bulk request form will appear here."
+              className="border-0 shadow-none bg-transparent"
+            />
           )}
-          {complaints.map((c) => (
+          {bulkRequests.map((c) => (
             <div key={c.id} className="flex items-start justify-between gap-3 py-3">
               <div className="min-w-0">
                 <div className="font-medium text-sm">{c.name}</div>
-                <div className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{c.message}</div>
+                <div className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
+                  {c.items || c.message}
+                </div>
               </div>
               <div className="shrink-0 text-[11px] text-muted-foreground capitalize">
                 {c.status.replace("_", " ")}

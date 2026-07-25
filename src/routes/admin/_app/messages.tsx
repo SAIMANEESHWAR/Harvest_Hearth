@@ -1,10 +1,12 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { listComplaints, updateComplaintStatus } from "@/api/complaints";
-import type { ComplaintStatus } from "@/lib/types";
+import { listBulkRequests, updateBulkRequestStatus } from "@/api/complaints";
+import { EmptyState } from "@/components/site/EmptyState";
+import { AdminListSkeleton } from "@/components/site/LoadingSkeletons";
+import type { BulkRequestStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const STATUSES: { value: ComplaintStatus; label: string }[] = [
+const STATUSES: { value: BulkRequestStatus; label: string }[] = [
   { value: "new", label: "New" },
   { value: "in_progress", label: "In progress" },
   { value: "resolved", label: "Resolved" },
@@ -12,21 +14,22 @@ const STATUSES: { value: ComplaintStatus; label: string }[] = [
 
 export const Route = createFileRoute("/admin/_app/messages")({
   validateSearch: (s: Record<string, unknown>) => ({
-    status: typeof s.status === "string" ? (s.status as ComplaintStatus) : undefined,
+    status: typeof s.status === "string" ? (s.status as BulkRequestStatus) : undefined,
   }),
   loaderDeps: ({ search }) => ({ status: search.status }),
-  loader: ({ deps }) => listComplaints({ data: { status: deps.status, limit: 100 } }),
+  pendingComponent: AdminListSkeleton,
+  loader: ({ deps }) => listBulkRequests({ data: { status: deps.status, limit: 100 } }),
   component: AdminMessages,
 });
 
 function AdminMessages() {
-  const complaints = Route.useLoaderData();
+  const requests = Route.useLoaderData();
   const { status } = Route.useSearch();
   const router = useRouter();
 
-  const setStatus = async (id: string, next: ComplaintStatus) => {
+  const setStatus = async (id: string, next: BulkRequestStatus) => {
     try {
-      await updateComplaintStatus({ data: { id, status: next } });
+      await updateBulkRequestStatus({ data: { id, status: next } });
       toast.success("Status updated");
       await router.invalidate();
     } catch (err) {
@@ -37,10 +40,7 @@ function AdminMessages() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl">Messages</h1>
-        <p className="text-muted-foreground mt-1">
-          Complaints from the contact page — also sent via WhatsApp
-        </p>
+        <h1 className="font-display text-3xl">Bulk requests</h1>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -70,23 +70,27 @@ function AdminMessages() {
       </div>
 
       <div className="space-y-3">
-        {complaints.length === 0 && (
-          <div className="surface-card p-8 text-center text-muted-foreground">
-            No complaints yet.
-          </div>
+        {requests.length === 0 && (
+          <EmptyState
+            kind="clipboard"
+            title="No bulk requests yet"
+            description="Wholesale enquiries from the site will appear here."
+          />
         )}
-        {complaints.map((c) => (
-          <div key={c.id} className="surface-card p-4 md:p-5 space-y-3">
+        {requests.map((r) => (
+          <div key={r.id} className="surface-card p-4 md:p-5 space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div className="font-display text-xl">{c.name}</div>
+                <div className="font-display text-xl">{r.name}</div>
                 <div className="text-sm text-muted-foreground mt-1">
-                  {c.phone} · {new Date(c.createdAt).toLocaleString("en-IN")}
+                  {r.phone}
+                  {r.businessName ? ` · ${r.businessName}` : ""} ·{" "}
+                  {new Date(r.createdAt).toLocaleString("en-IN")}
                 </div>
               </div>
               <select
-                value={c.status}
-                onChange={(e) => setStatus(c.id, e.target.value as ComplaintStatus)}
+                value={r.status}
+                onChange={(e) => setStatus(r.id, e.target.value as BulkRequestStatus)}
                 className="rounded-full border border-border bg-background px-3 py-2 text-sm"
               >
                 {STATUSES.map((s) => (
@@ -96,10 +100,44 @@ function AdminMessages() {
                 ))}
               </select>
             </div>
-            <p className="text-sm whitespace-pre-wrap">{c.message}</p>
-            {c.whatsappUrl && (
+            <dl className="grid gap-2 text-sm sm:grid-cols-2">
+              {r.items && (
+                <div>
+                  <dt className="text-muted-foreground text-xs">Items</dt>
+                  <dd className="whitespace-pre-wrap">{r.items}</dd>
+                </div>
+              )}
+              {r.quantity && (
+                <div>
+                  <dt className="text-muted-foreground text-xs">Quantity</dt>
+                  <dd>{r.quantity}</dd>
+                </div>
+              )}
+              {r.deliveryArea && (
+                <div>
+                  <dt className="text-muted-foreground text-xs">Delivery area</dt>
+                  <dd>{r.deliveryArea}</dd>
+                </div>
+              )}
+              {r.preferredDate && (
+                <div>
+                  <dt className="text-muted-foreground text-xs">Preferred date</dt>
+                  <dd>{r.preferredDate}</dd>
+                </div>
+              )}
+            </dl>
+            {r.notes && (
+              <p className="text-sm whitespace-pre-wrap border-t border-border pt-3">
+                <span className="text-muted-foreground text-xs block mb-1">Notes</span>
+                {r.notes}
+              </p>
+            )}
+            {!r.items && r.message && (
+              <p className="text-sm whitespace-pre-wrap">{r.message}</p>
+            )}
+            {r.whatsappUrl && (
               <a
-                href={c.whatsappUrl}
+                href={r.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex text-sm text-primary hover:underline"

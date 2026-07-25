@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { ProductCard } from "@/components/site/ProductCard";
+import { EmptyState } from "@/components/site/EmptyState";
+import { ProductGridSkeleton } from "@/components/site/LoadingSkeletons";
 import { getProductsByIds } from "@/api/catalog";
 import type { Product } from "@/lib/types";
 import { useShop } from "@/store/shop";
@@ -47,21 +48,21 @@ function Wishlist() {
   if (!user) {
     return (
       <SiteLayout>
-        <section className="container-farm py-20 text-center">
-          <div className="mt-10 surface-card p-10 max-w-md mx-auto text-center">
-            <Heart className="h-10 w-10 mx-auto text-primary" />
-            <div className="font-display text-2xl mt-4">Log in to view wishlist</div>
-            <p className="text-muted-foreground mt-2">
-              Saved items are stored on your account in MongoDB.
-            </p>
-            <Link
-              to="/login"
-              search={{ redirect: "/wishlist" }}
-              className="inline-flex mt-6 rounded-full bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary/90"
-            >
-              Log in
-            </Link>
-          </div>
+        <section className="container-farm py-16 max-w-lg mx-auto">
+          <EmptyState
+            kind="tomato"
+            title="Log in to view wishlist"
+            description="Saved items stay on your account so you can shop from any device."
+            action={
+              <Link
+                to="/login"
+                search={{ redirect: "/wishlist" }}
+                className="inline-flex rounded-full bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary/90"
+              >
+                Log in
+              </Link>
+            }
+          />
         </section>
       </SiteLayout>
     );
@@ -77,19 +78,25 @@ function Wishlist() {
             : `${saved.length} saved item${saved.length === 1 ? "" : "s"} · ${user.name}`}
         </p>
 
-        {!loading && saved.length === 0 ? (
-          <div className="mt-10 surface-card p-10 max-w-md mx-auto text-center">
-            <Heart className="h-10 w-10 mx-auto text-primary" />
-            <div className="font-display text-2xl mt-4">Nothing saved yet</div>
-            <p className="text-muted-foreground mt-2">
-              Tap the heart on any product to save it here.
-            </p>
-            <Link
-              to="/shop"
-              className="inline-flex mt-6 rounded-full bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary/90"
-            >
-              Browse the shop
-            </Link>
+        {loading ? (
+          <div className="mt-8">
+            <ProductGridSkeleton count={4} />
+          </div>
+        ) : saved.length === 0 ? (
+          <div className="mt-10 max-w-lg mx-auto">
+            <EmptyState
+              kind="salad"
+              title="Nothing saved yet"
+              description="Tap the heart on any product to save it here."
+              action={
+                <Link
+                  to="/shop"
+                  className="inline-flex rounded-full bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary/90"
+                >
+                  Browse the shop
+                </Link>
+              }
+            />
           </div>
         ) : (
           <div className="mt-8 grid gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">

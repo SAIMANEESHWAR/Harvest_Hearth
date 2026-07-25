@@ -3,45 +3,70 @@ import { useState } from "react";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { StorePageSkeleton } from "@/components/site/LoadingSkeletons";
 import { getSiteSettings } from "@/api/site";
-import { submitComplaint } from "@/api/complaints";
+import { submitBulkRequest } from "@/api/complaints";
 
 export const Route = createFileRoute("/contact")({
+  pendingComponent: StorePageSkeleton,
   loader: () => getSiteSettings(),
   head: ({ loaderData }) => ({
     meta: [
-      { title: `Complaint box — ${loaderData?.businessName ?? "Harvest & Hearth"}` },
+      { title: `Bulk requests — ${loaderData?.businessName ?? "Harvest & Hearth"}` },
       {
         name: "description",
-        content: "Share a complaint or concern with our farm team via WhatsApp and our support desk.",
+        content:
+          "Request bulk or wholesale organic produce. Your request is saved for our team and sent on WhatsApp.",
       },
     ],
   }),
   component: Contact,
 });
 
+const fieldClass =
+  "rounded-lg border border-border bg-background px-3 py-2.5 outline-none focus:ring-2 focus:ring-primary/30";
+
 function Contact() {
   const site = Route.useLoaderData();
   const phoneDisplay = site.whatsapp.replace(/^91/, "+91 ");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState("");
+  const [businessName, setBusinessName] = useState("");
+  const [items, setItems] = useState("");
+  const [quantity, setQuantity] = useState("");
+  const [deliveryArea, setDeliveryArea] = useState("");
+  const [preferredDate, setPreferredDate] = useState("");
+  const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const result = await submitComplaint({
-        data: { name, phone, message },
+      const result = await submitBulkRequest({
+        data: {
+          name,
+          phone,
+          businessName,
+          items,
+          quantity,
+          deliveryArea,
+          preferredDate,
+          notes,
+        },
       });
-      toast.success("Complaint submitted — opening WhatsApp");
+      toast.success("Bulk request submitted — opening WhatsApp");
       window.open(result.whatsappUrl, "_blank");
       setName("");
       setPhone("");
-      setMessage("");
+      setBusinessName("");
+      setItems("");
+      setQuantity("");
+      setDeliveryArea("");
+      setPreferredDate("");
+      setNotes("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not send complaint");
+      toast.error(err instanceof Error ? err.message : "Could not send bulk request");
     } finally {
       setSaving(false);
     }
@@ -50,10 +75,11 @@ function Contact() {
   return (
     <SiteLayout>
       <section className="container-farm py-12 max-w-3xl">
-        <h1 className="font-display text-4xl sm:text-6xl">Complaint box</h1>
+        <h1 className="font-display text-4xl sm:text-6xl">Bulk requests</h1>
         <p className="mt-3 text-muted-foreground">
-          Tell us what went wrong. Your complaint is saved for our team and also opens WhatsApp so
-          we can follow up quickly.
+          Need produce in larger quantities for your restaurant, store, hostel, or event? Tell us
+          what you need — we save it for our team and open WhatsApp so we can confirm pricing and
+          delivery.
         </p>
 
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
@@ -103,7 +129,7 @@ function Contact() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="rounded-lg border border-border bg-background px-3 py-2.5 outline-none focus:ring-2 focus:ring-primary/30"
+                className={fieldClass}
               />
             </label>
             <label className="grid gap-1.5 text-sm">
@@ -112,27 +138,83 @@ function Contact() {
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="rounded-lg border border-border bg-background px-3 py-2.5 outline-none focus:ring-2 focus:ring-primary/30"
+                className={fieldClass}
               />
             </label>
           </div>
+
           <label className="grid gap-1.5 text-sm">
-            <span>Complaint</span>
-            <textarea
-              required
-              rows={4}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Describe the issue with your order or experience…"
-              className="rounded-lg border border-border bg-background px-3 py-2.5 outline-none focus:ring-2 focus:ring-primary/30"
+            <span>Business / organization</span>
+            <input
+              value={businessName}
+              onChange={(e) => setBusinessName(e.target.value)}
+              placeholder="Restaurant, store, hostel, event…"
+              className={fieldClass}
             />
           </label>
+
+          <label className="grid gap-1.5 text-sm">
+            <span>Items needed</span>
+            <textarea
+              required
+              rows={3}
+              value={items}
+              onChange={(e) => setItems(e.target.value)}
+              placeholder="e.g. tomatoes, leafy greens, farm eggs, milk…"
+              className={fieldClass}
+            />
+          </label>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-1.5 text-sm">
+              <span>Approximate quantity</span>
+              <input
+                required
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                placeholder="e.g. 50 kg / 20 crates / weekly supply"
+                className={fieldClass}
+              />
+            </label>
+            <label className="grid gap-1.5 text-sm">
+              <span>Delivery city / area</span>
+              <input
+                required
+                value={deliveryArea}
+                onChange={(e) => setDeliveryArea(e.target.value)}
+                placeholder="e.g. Tarnaka, Hyderabad"
+                className={fieldClass}
+              />
+            </label>
+          </div>
+
+          <label className="grid gap-1.5 text-sm">
+            <span>Preferred delivery date</span>
+            <input
+              type="date"
+              value={preferredDate}
+              onChange={(e) => setPreferredDate(e.target.value)}
+              className={fieldClass}
+            />
+          </label>
+
+          <label className="grid gap-1.5 text-sm">
+            <span>Additional notes</span>
+            <textarea
+              rows={3}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Packaging, recurring order, budget, or special requirements…"
+              className={fieldClass}
+            />
+          </label>
+
           <button
             type="submit"
             disabled={saving}
             className="rounded-full bg-primary text-primary-foreground px-6 py-3 font-medium w-fit disabled:opacity-60"
           >
-            {saving ? "Sending…" : "Submit complaint"}
+            {saving ? "Sending…" : "Submit bulk request"}
           </button>
         </form>
       </section>

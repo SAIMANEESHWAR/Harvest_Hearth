@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, Phone, Clock } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { StorePageSkeleton } from "@/components/site/LoadingSkeletons";
 import { getSiteSettings } from "@/api/site";
 
 export const Route = createFileRoute("/stores")({
+  pendingComponent: StorePageSkeleton,
   loader: () => getSiteSettings(),
   head: ({ loaderData }) => ({
     meta: [

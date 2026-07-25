@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { StorePageSkeleton } from "@/components/site/LoadingSkeletons";
 import { getSiteSettings } from "@/api/site";
 import storyImg from "@/assets/farm-story.jpg";
 import heroImg from "@/assets/hero-farm.jpg";
 
 export const Route = createFileRoute("/about")({
+  pendingComponent: StorePageSkeleton,
   loader: () => getSiteSettings(),
   head: ({ loaderData }) => ({
     meta: [

@@ -53,7 +53,7 @@ export function Footer() {
             </li>
             <li>
               <Link to="/contact" className="hover:text-accent">
-                Complaint box
+                Bulk requests
               </Link>
             </li>
           </ul>

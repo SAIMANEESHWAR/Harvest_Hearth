@@ -11,7 +11,7 @@ const nav = [
   { to: "/shop", label: "Shop" },
   { to: "/about", label: "Our Farm" },
   { to: "/stores", label: "Locations" },
-  { to: "/contact", label: "Complaint box" },
+  { to: "/contact", label: "Bulk requests" },
 ] as const;
 
 export function Header() {

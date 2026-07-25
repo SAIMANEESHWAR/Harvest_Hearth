@@ -130,18 +130,30 @@ export type SiteSettings = {
   locations: SiteLocation[];
 };
 
-export type ComplaintStatus = "new" | "in_progress" | "resolved";
+export type BulkRequestStatus = "new" | "in_progress" | "resolved";
 
-export type Complaint = {
+/** @deprecated Use BulkRequestStatus */
+export type ComplaintStatus = BulkRequestStatus;
+
+export type BulkRequest = {
   id: string;
   name: string;
   phone: string;
+  businessName: string;
+  items: string;
+  quantity: string;
+  deliveryArea: string;
+  preferredDate: string;
+  notes: string;
   message: string;
-  status: ComplaintStatus;
+  status: BulkRequestStatus;
   whatsappUrl: string;
   createdAt: string;
   updatedAt: string;
 };
+
+/** @deprecated Use BulkRequest */
+export type Complaint = BulkRequest;
 
 export const ORDER_STATUSES: { value: OrderStatus; label: string }[] = [
   { value: "pending", label: "Pending" },

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { EmptyState } from "@/components/site/EmptyState";
 import { useShop, cartTotals, formatINR } from "@/store/shop";
 import { clearCart, removeFromCart, updateQty } from "@/lib/shop-actions";
 
@@ -23,21 +24,21 @@ function Cart() {
   if (!user) {
     return (
       <SiteLayout>
-        <section className="container-farm py-20 text-center">
-          <div className="mx-auto surface-card p-10 max-w-md">
-            <ShoppingBag className="h-10 w-10 mx-auto text-primary" />
-            <h1 className="font-display text-3xl mt-4">Log in to view your cart</h1>
-            <p className="text-muted-foreground mt-2">
-              Your basket is saved to your account so you can shop from any device.
-            </p>
-            <Link
-              to="/login"
-              search={{ redirect: "/cart" }}
-              className="inline-flex mt-6 rounded-full bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary/90"
-            >
-              Log in
-            </Link>
-          </div>
+        <section className="container-farm py-16 max-w-lg mx-auto">
+          <EmptyState
+            kind="cart"
+            title="Log in to view your cart"
+            description="Your basket is saved to your account so you can shop from any device."
+            action={
+              <Link
+                to="/login"
+                search={{ redirect: "/cart" }}
+                className="inline-flex rounded-full bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary/90"
+              >
+                Log in
+              </Link>
+            }
+          />
         </section>
       </SiteLayout>
     );
@@ -46,18 +47,20 @@ function Cart() {
   if (cart.length === 0) {
     return (
       <SiteLayout>
-        <section className="container-farm py-20 text-center">
-          <div className="mx-auto surface-card p-10 max-w-md">
-            <ShoppingBag className="h-10 w-10 mx-auto text-primary" />
-            <h1 className="font-display text-3xl mt-4">Your basket is empty</h1>
-            <p className="text-muted-foreground mt-2">Fill it with something fresh from the field.</p>
-            <Link
-              to="/shop"
-              className="inline-flex mt-6 rounded-full bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary/90"
-            >
-              Start shopping
-            </Link>
-          </div>
+        <section className="container-farm py-16 max-w-lg mx-auto">
+          <EmptyState
+            kind="cart"
+            title="Your basket is empty"
+            description="Fill it with something fresh from the field."
+            action={
+              <Link
+                to="/shop"
+                className="inline-flex rounded-full bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary/90"
+              >
+                Start shopping
+              </Link>
+            }
+          />
         </section>
       </SiteLayout>
     );

@@ -31,6 +31,8 @@ export async function ensureSeeded() {
       await db.collection("admins").createIndex({ username: 1 }, { unique: true });
       await db.collection("complaints").createIndex({ createdAt: -1 });
       await db.collection("complaints").createIndex({ status: 1 });
+      await db.collection("bulk_requests").createIndex({ createdAt: -1 });
+      await db.collection("bulk_requests").createIndex({ status: 1 });
     })().catch((err) => {
       seeding = null;
       throw err;

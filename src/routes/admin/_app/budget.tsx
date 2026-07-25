@@ -9,10 +9,12 @@ import {
   YAxis,
 } from "recharts";
 import { getBudgetStats } from "@/api/analytics";
+import { AdminDashboardSkeleton } from "@/components/site/LoadingSkeletons";
 import { formatINR } from "@/store/shop";
 import { ORDER_STATUSES } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/_app/budget")({
+  pendingComponent: AdminDashboardSkeleton,
   loader: () => getBudgetStats({ data: { days: 30 } }),
   component: BudgetPage,
 });
@@ -24,9 +26,6 @@ function BudgetPage() {
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-3xl">Budget analysis</h1>
-        <p className="text-muted-foreground mt-1">
-          Revenue, estimated cost (from product cost price), and profit — last 30 days
-        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

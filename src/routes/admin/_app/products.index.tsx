@@ -2,9 +2,12 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteProduct, getProducts } from "@/api/catalog";
+import { EmptyState } from "@/components/site/EmptyState";
+import { AdminTableSkeleton } from "@/components/site/LoadingSkeletons";
 import { formatINR } from "@/store/shop";
 
 export const Route = createFileRoute("/admin/_app/products/")({
+  pendingComponent: AdminTableSkeleton,
   loader: () => getProducts({ data: { includeInactive: true } }),
   component: AdminProducts,
 });
@@ -29,9 +32,6 @@ function AdminProducts() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl">Products</h1>
-          <p className="text-muted-foreground mt-1">
-            {products.length} item{products.length === 1 ? "" : "s"} in MongoDB — edit any row
-          </p>
         </div>
         <Link
           to="/admin/products/new"
@@ -42,9 +42,19 @@ function AdminProducts() {
       </div>
 
       {products.length === 0 ? (
-        <div className="surface-card p-10 text-center text-muted-foreground">
-          No products in the database yet. Add your first product to show it on the storefront.
-        </div>
+        <EmptyState
+          kind="tomato"
+          title="No products yet"
+          description="Add your first product to show it in the shop."
+          action={
+            <Link
+              to="/admin/products/new"
+              className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium"
+            >
+              <Plus className="h-4 w-4" /> Add product
+            </Link>
+          }
+        />
       ) : (
       <div className="surface-card overflow-x-auto">
         <table className="w-full text-sm">

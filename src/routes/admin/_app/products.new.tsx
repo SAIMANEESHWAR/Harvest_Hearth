@@ -2,9 +2,11 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ProductForm, type ProductFormState } from "@/components/admin/ProductForm";
+import { AdminFormSkeleton } from "@/components/site/LoadingSkeletons";
 import { createProduct, getCategories } from "@/api/catalog";
 
 export const Route = createFileRoute("/admin/_app/products/new")({
+  pendingComponent: AdminFormSkeleton,
   loader: () => getCategories({ data: { includeInactive: true } }),
   component: NewProduct,
 });

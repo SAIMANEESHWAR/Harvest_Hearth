@@ -2,9 +2,11 @@ import { createFileRoute, useNavigate, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ProductForm, type ProductFormState } from "@/components/admin/ProductForm";
+import { AdminFormSkeleton } from "@/components/site/LoadingSkeletons";
 import { getCategories, getProductById, updateProduct } from "@/api/catalog";
 
 export const Route = createFileRoute("/admin/_app/products/$id")({
+  pendingComponent: AdminFormSkeleton,
   loader: async ({ params }) => {
     const [product, categories] = await Promise.all([
       getProductById({ data: { id: params.id } }),

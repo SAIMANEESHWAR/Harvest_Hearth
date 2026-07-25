@@ -3,12 +3,14 @@ import { Heart, Leaf, Minus, Plus, ShoppingBag, Sparkles, Truck } from "lucide-r
 import { useState } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { ProductCard } from "@/components/site/ProductCard";
+import { ProductDetailSkeleton } from "@/components/site/LoadingSkeletons";
 import { getProductBySlug, getProducts } from "@/api/catalog";
 import { useShop, formatINR } from "@/store/shop";
 import { addToCart, toggleWishlist } from "@/lib/shop-actions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/product/$slug")({
+  pendingComponent: ProductDetailSkeleton,
   loader: async ({ params }) => {
     const product = await getProductBySlug({ data: { slug: params.slug } });
     if (!product) throw notFound();

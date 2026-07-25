@@ -8,7 +8,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   heroEyebrow: "Naturally grown · Family farm",
   heroAccent1: "Fresh",
   heroMiddle: "from our",
-  heroAccent2: "farm",
+  heroAccent2: "Farm",
   heroLine2: "to your home.",
   heroSubtitle:
     "Seasonal vegetables, tree-ripened fruits, hand-cut greens and pantry staples — picked at peak flavor and delivered within 24 hours of harvest.",

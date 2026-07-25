@@ -1,6 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { Eye, EyeOff, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   createCategory,
@@ -9,9 +9,13 @@ import {
   updateCategory,
 } from "@/api/catalog";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { EmptyState } from "@/components/site/EmptyState";
+import { AdminTableSkeleton } from "@/components/site/LoadingSkeletons";
 import type { Category } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/_app/categories")({
+  pendingComponent: AdminTableSkeleton,
   loader: () => getCategories({ data: { includeInactive: true } }),
   component: AdminCategories,
 });
@@ -22,11 +26,19 @@ const fieldClass =
 function AdminCategories() {
   const categories = Route.useLoaderData();
   const router = useRouter();
+  const [showAdd, setShowAdd] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
+
+  const resetAddForm = () => {
+    setName("");
+    setDescription("");
+    setImage("");
+    setShowAdd(false);
+  };
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,9 +54,7 @@ function AdminCategories() {
         },
       });
       toast.success("Category added");
-      setName("");
-      setDescription("");
-      setImage("");
+      resetAddForm();
       await router.invalidate();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed");
@@ -111,11 +121,22 @@ function AdminCategories() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-3xl">Categories</h1>
-        <p className="text-muted-foreground mt-1">
-          Categories in MongoDB power shop filters. Edit or add — no static list.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl">Categories</h1>
+        </div>
+        {!showAdd && !editing && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditing(null);
+              setShowAdd(true);
+            }}
+            className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium"
+          >
+            <Plus className="h-4 w-4" /> Add category
+          </button>
+        )}
       </div>
 
       {editing && (
@@ -173,37 +194,60 @@ function AdminCategories() {
         </form>
       )}
 
-      <form onSubmit={add} className="surface-card p-5 space-y-3">
-        <h2 className="font-display text-xl">Add category</h2>
-        <div className="grid gap-3 md:grid-cols-2">
-          <input
-            required
-            placeholder="Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className={fieldClass}
-          />
-          <input
-            placeholder="Description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className={fieldClass}
-          />
-        </div>
-        <ImageUpload label="Category image" value={image} onChange={setImage} required />
-        <button
-          type="submit"
-          disabled={saving || !image}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium disabled:opacity-60"
-        >
-          <Plus className="h-4 w-4" /> Add category
-        </button>
-      </form>
+      {showAdd && (
+        <form onSubmit={add} className="surface-card p-5 space-y-3 relative">
+          <button
+            type="button"
+            onClick={resetAddForm}
+            className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
+            aria-label="Close add form"
+          >
+            <X className="h-4 w-4" />
+          </button>
+          <h2 className="font-display text-xl">Add category</h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            <input
+              required
+              placeholder="Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className={fieldClass}
+            />
+            <input
+              placeholder="Description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className={fieldClass}
+            />
+          </div>
+          <ImageUpload label="Category image" value={image} onChange={setImage} required />
+          <button
+            type="submit"
+            disabled={saving || !image}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium disabled:opacity-60"
+          >
+            <Plus className="h-4 w-4" /> {saving ? "Adding…" : "Save category"}
+          </button>
+        </form>
+      )}
 
       {categories.length === 0 ? (
-        <div className="surface-card p-8 text-center text-muted-foreground">
-          No categories in the database yet. Add one above.
-        </div>
+        <EmptyState
+          kind="box"
+          title="No categories yet"
+          description="Click Add category to create one for the shop."
+          action={
+            !showAdd ? (
+              <button
+                type="button"
+                onClick={() => setShowAdd(true)}
+                className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium"
+              >
+                <Plus className="h-4 w-4" /> Add category
+              </button>
+            ) : null
+          }
+        />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((c) => (
@@ -218,7 +262,10 @@ function AdminCategories() {
                   <div className="flex gap-1">
                     <button
                       type="button"
-                      onClick={() => setEditing(c)}
+                      onClick={() => {
+                        setShowAdd(false);
+                        setEditing(c);
+                      }}
                       className="p-1.5 rounded-full hover:bg-secondary"
                     >
                       <Pencil className="h-4 w-4" />
@@ -233,13 +280,42 @@ function AdminCategories() {
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground line-clamp-2">{c.description}</p>
-                <button
-                  type="button"
-                  onClick={() => toggle(c)}
-                  className="text-xs rounded-full border border-border px-3 py-1 hover:bg-secondary"
+                <div
+                  className="inline-flex rounded-full border border-border bg-secondary/40 p-0.5"
+                  role="group"
+                  aria-label="Visibility"
                 >
-                  {c.active ? "Active — click to hide" : "Hidden — click to show"}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!c.active) void toggle(c);
+                    }}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition",
+                      c.active
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    Active
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (c.active) void toggle(c);
+                    }}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition",
+                      !c.active
+                        ? "bg-foreground/85 text-background shadow-sm"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    <EyeOff className="h-3.5 w-3.5" />
+                    Hidden
+                  </button>
+                </div>
               </div>
             </div>
           ))}
